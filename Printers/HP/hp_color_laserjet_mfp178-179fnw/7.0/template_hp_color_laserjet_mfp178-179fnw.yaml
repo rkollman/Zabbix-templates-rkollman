@@ -15,6 +15,7 @@ zabbix_export:
         Added SNMP walk and get on items to use the asynchronous SNMP poller (works on SNMPv1 not v2!).
 
         Version 7.0-4: toner items replaced by LLD (cartridge name, color and fill level discovered automatically) with Information (25%), Warning (10%) and High (empty) triggers.
+        Version 7.0-5: added SNMP uptime item with a Warning trigger when no data is received for {$PRINTER.NODATA.TIMEOUT} (default 1h); discovery skips unchanged data (heartbeat 1h).
         Exported in Zabbix 7.0 format, also works on Zabbix 8.0.
         
         Toner cartridges are discovered with LLD from the 'Walk toner info' item (Printer-MIB prtMarkerSuppliesTable).
@@ -23,10 +24,11 @@ zabbix_export:
         Macros:
         {$TONER.LEVEL.INFO} - Information trigger threshold in % (default 25). Can be set per color with context, e.g. {$TONER.LEVEL.INFO:"Black"}.
         {$TONER.LEVEL.WARN} - Warning trigger threshold in % (default 10). Can be set per color with context.
+        {$PRINTER.NODATA.TIMEOUT} - Period without data before the 'No SNMP data' Warning trigger fires (default 1h).
         {$TONER.COLOR.MATCHES} - Regex filter on the discovered color (default ^(Black|Cyan|Magenta|Yellow)$).
       vendor:
         name: 'Raimond Kollman'
-        version: 7.0-4
+        version: 7.0-5
       groups:
         - name: Templates/Applications
       items:
@@ -72,6 +74,32 @@ zabbix_export:
           tags:
             - tag: application
               value: 'pages printed'
+        - uuid: 2fb18b9c94ca47d0a4448514a11c9228
+          name: 'Printer uptime'
+          type: SNMP_AGENT
+          snmp_oid: 'get[1.3.6.1.2.1.1.3.0]'
+          key: printer.uptime
+          delay: 5m
+          history: 7d
+          value_type: FLOAT
+          units: uptime
+          description: 'sysUpTime of the printer. Also used as heartbeat for the no data trigger.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: application
+              value: 'printer info'
+          triggers:
+            - uuid: b261d34925cc4396951cd5919518470c
+              expression: 'nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/printer.uptime,{$PRINTER.NODATA.TIMEOUT})=1'
+              name: 'No SNMP data received for {$PRINTER.NODATA.TIMEOUT}'
+              priority: WARNING
+              description: 'The printer has not returned SNMP data for {$PRINTER.NODATA.TIMEOUT}. It may be switched off, asleep or unreachable.'
+              tags:
+                - tag: scope
+                  value: availability
         - uuid: 36f8a44234cf404db2f6f1de0515e9d5
           name: 'Printer location'
           type: SNMP_AGENT
@@ -256,10 +284,16 @@ zabbix_export:
                       });
                   }
                   return JSON.stringify(out);
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
       tags:
         - tag: component
           value: printer
       macros:
+        - macro: '{$PRINTER.NODATA.TIMEOUT}'
+          value: 1h
+          description: 'Period without SNMP data before a Warning problem is raised.'
         - macro: '{$TONER.COLOR.MATCHES}'
           value: '^(Black|Cyan|Magenta|Yellow)$'
           description: 'Regex filter on the discovered toner color.'
