@@ -11,113 +11,25 @@ zabbix_export:
       name: 'Printer HP Color LaserJet MFP 178 or 179fnw'
       description: |
         Cloned and adapted template from Printer HP Color LaserJet CP2025dn to work with HP Color Laser MFP 178/179fnw printer.
+
+        Added SNMP walk and get on items to use the asynchronous SNMP poller (works on SNMPv1 not v2!).
+
+        Version 7.0-4: toner items replaced by LLD (cartridge name, color and fill level discovered automatically) with Information (25%), Warning (10%) and High (empty) triggers.
+        Exported in Zabbix 7.0 format, also works on Zabbix 8.0.
         
-        Added SNMP walk and get on items to use the asynchronous SNMP poller (works on SNMPv1 not v2!). Deleted calculated items for percentage used as the SNMP OIDs will deliver this values.
+        Toner cartridges are discovered with LLD from the 'Walk toner info' item (Printer-MIB prtMarkerSuppliesTable).
+        The color and name are derived from the supply description (e.g. "Black Toner S/N:CRUM-...").
+
+        Macros:
+        {$TONER.LEVEL.INFO} - Information trigger threshold in % (default 25). Can be set per color with context, e.g. {$TONER.LEVEL.INFO:"Black"}.
+        {$TONER.LEVEL.WARN} - Warning trigger threshold in % (default 10). Can be set per color with context.
+        {$TONER.COLOR.MATCHES} - Regex filter on the discovered color (default ^(Black|Cyan|Magenta|Yellow)$).
       vendor:
         name: 'Raimond Kollman'
-        version: 7.0-3
+        version: 7.0-4
       groups:
         - name: Templates/Applications
       items:
-        - uuid: c5359c23efee4413a2bb86a44462688f
-          name: 'Max cartridge toner level - black'
-          type: DEPENDENT
-          key: ink.black.max
-          delay: '0'
-          history: 7d
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.8.1.4
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
-        - uuid: 7d2551b7b42f4d1caf6ac4d6a39ac08e
-          name: 'Current cartridge toner level - black'
-          type: DEPENDENT
-          key: ink.black.now
-          delay: '0'
-          history: 7d
-          units: '%'
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.9.1.4
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
-        - uuid: fb98554555ec4177b318c22b171e44ae
-          name: 'Max cartridge toner level - cyan'
-          type: DEPENDENT
-          key: ink.cyan.max
-          delay: '0'
-          history: 7d
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.8.1.1
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
-        - uuid: 43eec465389043df85248714aa89b6ea
-          name: 'Current cartridge toner level - cyan'
-          type: DEPENDENT
-          key: ink.cyan.now
-          delay: '0'
-          history: 7d
-          units: '%'
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.9.1.1
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
-        - uuid: 4ecc9671ef0b47809ae04927d8571670
-          name: 'Max cartridge toner level - magenta'
-          type: DEPENDENT
-          key: ink.magenta.max
-          delay: '0'
-          history: 7d
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.8.1.2
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
-        - uuid: 79827cc341ce4410bcd4141b18d1d318
-          name: 'Current cartridge toner level - magenta'
-          type: DEPENDENT
-          key: ink.magenta.now
-          delay: '0'
-          history: 7d
-          units: '%'
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.9.1.2
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
         - uuid: 3c268b4517794db291fc900470eb1dd8
           name: 'Walk toner info'
           type: SNMP_AGENT
@@ -127,43 +39,10 @@ zabbix_export:
           history: '0'
           value_type: TEXT
           trends: '0'
-          description: 'Collect all possible toner levels and max levels'
+          description: 'Collect all supply descriptions, max levels and current levels (master item for toner discovery).'
           tags:
             - tag: component
               value: raw
-        - uuid: 156b7439b31f4a8d98c73323d894f2de
-          name: 'Max cartridge toner level - yellow'
-          type: DEPENDENT
-          key: ink.yellow.max
-          delay: '0'
-          history: 7d
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.8.1.3
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
-        - uuid: b596c83ca87b443291d195ea57c2c500
-          name: 'Current cartridge toner level - yellow'
-          type: DEPENDENT
-          key: ink.yellow.now
-          delay: '0'
-          history: 7d
-          units: '%'
-          preprocessing:
-            - type: SNMP_WALK_VALUE
-              parameters:
-                - 1.3.6.1.2.1.43.11.1.1.9.1.3
-                - '0'
-          master_item:
-            key: ink.raw
-          tags:
-            - tag: application
-              value: 'consumables level'
         - uuid: 4305673d03e546e1bdf3e532bc181fed
           name: 'Printer model'
           type: SNMP_AGENT
@@ -218,74 +97,201 @@ zabbix_export:
           tags:
             - tag: application
               value: 'printer info'
-        - uuid: 10b841cf7d68495096a3522580b4e1c1
-          name: 'Cartridge type - Black'
-          type: SNMP_AGENT
-          snmp_oid: 'get[1.3.6.1.2.1.43.11.1.1.6.1.4]'
-          key: type.black
-          delay: 12h
-          history: 7d
-          value_type: TEXT
-          trends: '0'
-          tags:
-            - tag: application
-              value: 'printer info'
-        - uuid: f52c98f104a946579f840d9925c69451
-          name: 'Cartridge type - Cyan'
-          type: SNMP_AGENT
-          snmp_oid: 'get[1.3.6.1.2.1.43.11.1.1.6.1.1]'
-          key: type.cyan
-          delay: 12h
-          history: 7d
-          value_type: TEXT
-          trends: '0'
-          tags:
-            - tag: application
-              value: 'printer info'
-        - uuid: 40d772e7b30541b7a996662133fe5d7a
-          name: 'Cartridge type - Magenta'
-          type: SNMP_AGENT
-          snmp_oid: 'get[1.3.6.1.2.1.43.11.1.1.6.1.2]'
-          key: type.magenta
-          delay: 12h
-          history: 7d
-          value_type: TEXT
-          trends: '0'
-          tags:
-            - tag: application
-              value: 'printer info'
-        - uuid: eac2aa495c1042c2842fab4ff0ce1167
-          name: 'Cartridge type - Yellow'
-          type: SNMP_AGENT
-          snmp_oid: 'get[1.3.6.1.2.1.43.11.1.1.6.1.3]'
-          key: type.yellow
-          delay: 12h
-          history: 7d
-          value_type: TEXT
-          trends: '0'
-          tags:
-            - tag: application
-              value: 'printer info'
+      discovery_rules:
+        - uuid: 462ddbe688074963b0c1f56a59cad290
+          name: 'Toner cartridge discovery'
+          type: DEPENDENT
+          key: printer.toner.discovery
+          delay: '0'
+          filter:
+            conditions:
+              - macro: '{#COLOR}'
+                value: '{$TONER.COLOR.MATCHES}'
+                formulaid: A
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          description: |
+            Discovers toner cartridges from prtMarkerSuppliesTable.
+            {#SNMPINDEX} = supply index, {#NAME} = description without serial (e.g. "Black Toner"), {#COLOR} = Black/Cyan/Magenta/Yellow.
+          item_prototypes:
+            - uuid: 62769d8f25fb42c2bfc93399dbf2cad1
+              name: '{#COLOR} toner: Level'
+              type: DEPENDENT
+              key: 'printer.toner.level[{#SNMPINDEX}]'
+              delay: '0'
+              history: 7d
+              value_type: FLOAT
+              units: '%'
+              description: 'Remaining toner in percent of max capacity ({#NAME}).'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      // Walk lines look like: .1.3.6.1.2.1.43.11.1.1.9.1.1 = INTEGER: 51
+                      var idx = '{#SNMPINDEX}';
+                      var level = null, max = null;
+                      var re = /43\.11\.1\.1\.([89])\.1\.(\d+)\s*=\s*[A-Za-z0-9]+:\s*(-?\d+)/;
+                      var lines = value.split('\n');
+                      for (var i = 0; i < lines.length; i++) {
+                          var m = lines[i].match(re);
+                          if (m && m[2] === idx) {
+                              if (m[1] === '8') { max = parseInt(m[3], 10); } else { level = parseInt(m[3], 10); }
+                          }
+                      }
+                      if (level === null) { throw 'No level found for supply index ' + idx; }
+                      if (level === -3) { throw 'Printer reports "some remaining" (exact level unknown)'; }
+                      if (level < 0) { throw 'Printer reports unknown level (' + level + ')'; }
+                      if (max !== null && max > 0) { return Math.round(level * 1000 / max) / 10; }
+                      if (level <= 100) { return level; }
+                      throw 'Max capacity unknown (' + max + '), cannot calculate percentage';
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: ink.raw
+              tags:
+                - tag: application
+                  value: 'consumables level'
+                - tag: color
+                  value: '{#COLOR}'
+                - tag: component
+                  value: toner
+              trigger_prototypes:
+                - uuid: 0b3b2ab959ea4a099b7a2eb68b540dfc
+                  expression: 'last(/Printer HP Color LaserJet MFP 178 or 179fnw/printer.toner.level[{#SNMPINDEX}])=0'
+                  name: '{#COLOR} toner: Cartridge is empty'
+                  event_name: '{#COLOR} toner: Cartridge is empty'
+                  priority: HIGH
+                  description: 'The {#NAME} cartridge is empty and must be replaced.'
+                  tags:
+                    - tag: scope
+                      value: availability
+                - uuid: 2a1be33ddb7943e8ab83ba16e8bc6c82
+                  expression: 'last(/Printer HP Color LaserJet MFP 178 or 179fnw/printer.toner.level[{#SNMPINDEX}])<={$TONER.LEVEL.WARN:"{#COLOR}"}'
+                  name: '{#COLOR} toner: Level is low (<= {$TONER.LEVEL.WARN:"{#COLOR}"}%)'
+                  event_name: '{#COLOR} toner: Level is low (<= {$TONER.LEVEL.WARN:"{#COLOR}"}%, now {ITEM.LASTVALUE1})'
+                  opdata: 'Current level: {ITEM.LASTVALUE1}'
+                  priority: WARNING
+                  description: 'The {#NAME} cartridge is almost empty. Order a replacement.'
+                  dependencies:
+                    - name: '{#COLOR} toner: Cartridge is empty'
+                      expression: 'last(/Printer HP Color LaserJet MFP 178 or 179fnw/printer.toner.level[{#SNMPINDEX}])=0'
+                  tags:
+                    - tag: scope
+                      value: capacity
+                - uuid: 7177dd8008ce4152bd1b50a8d8bd0ad1
+                  expression: 'last(/Printer HP Color LaserJet MFP 178 or 179fnw/printer.toner.level[{#SNMPINDEX}])<={$TONER.LEVEL.INFO:"{#COLOR}"}'
+                  name: '{#COLOR} toner: Level is getting low (<= {$TONER.LEVEL.INFO:"{#COLOR}"}%)'
+                  event_name: '{#COLOR} toner: Level is getting low (<= {$TONER.LEVEL.INFO:"{#COLOR}"}%, now {ITEM.LASTVALUE1})'
+                  opdata: 'Current level: {ITEM.LASTVALUE1}'
+                  priority: INFO
+                  description: 'The {#NAME} cartridge is getting low. Consider ordering a replacement.'
+                  dependencies:
+                    - name: '{#COLOR} toner: Level is low (<= {$TONER.LEVEL.WARN:"{#COLOR}"}%)'
+                      expression: 'last(/Printer HP Color LaserJet MFP 178 or 179fnw/printer.toner.level[{#SNMPINDEX}])<={$TONER.LEVEL.WARN:"{#COLOR}"}'
+                  tags:
+                    - tag: scope
+                      value: capacity
+            - uuid: a214933c4a19434caf2eeceb143fb23b
+              name: '{#COLOR} toner: Description'
+              type: DEPENDENT
+              key: 'printer.toner.description[{#SNMPINDEX}]'
+              delay: '0'
+              history: 30d
+              value_type: TEXT
+              trends: '0'
+              description: 'Full supply description including the cartridge serial number (changes when the cartridge is replaced).'
+              preprocessing:
+                - type: SNMP_WALK_VALUE
+                  parameters:
+                    - '1.3.6.1.2.1.43.11.1.1.6.1.{#SNMPINDEX}'
+                    - '0'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1d
+              master_item:
+                key: ink.raw
+              tags:
+                - tag: application
+                  value: 'printer info'
+                - tag: color
+                  value: '{#COLOR}'
+                - tag: component
+                  value: toner
+          graph_prototypes:
+            - uuid: 126cf5afcb30445e9915024e83b1ed4a
+              name: '{#COLOR} toner level'
+              width: '200'
+              ymin_type_1: FIXED
+              ymax_type_1: FIXED
+              graph_items:
+                - drawtype: GRADIENT_LINE
+                  color: 1A7C11
+                  item:
+                    host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
+                    key: 'printer.toner.level[{#SNMPINDEX}]'
+          master_item:
+            key: ink.raw
+          preprocessing:
+            - type: SNMP_WALK_TO_JSON
+              parameters:
+                - '{#DESC}'
+                - 1.3.6.1.2.1.43.11.1.1.6.1
+                - '0'
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  // Input: [{"{#SNMPINDEX}":"1","{#DESC}":"Cyan Toner S/N:CRUM-..."}]
+                  var data = JSON.parse(value);
+                  var out = [];
+                  for (var i = 0; i < data.length; i++) {
+                      var desc = String(data[i]['{#DESC}'] || '').replace(/^\s+|\s+$/g, '');
+                      var name = desc.split(/\s*S\/N:/)[0].replace(/^\s+|\s+$/g, '');
+                      var m = name.match(/black|cyan|magenta|yellow/i);
+                      var color = m ? m[0].charAt(0).toUpperCase() + m[0].slice(1).toLowerCase() : name;
+                      out.push({
+                          '{#SNMPINDEX}': data[i]['{#SNMPINDEX}'],
+                          '{#NAME}': name,
+                          '{#COLOR}': color
+                      });
+                  }
+                  return JSON.stringify(out);
       tags:
         - tag: component
           value: printer
+      macros:
+        - macro: '{$TONER.COLOR.MATCHES}'
+          value: '^(Black|Cyan|Magenta|Yellow)$'
+          description: 'Regex filter on the discovered toner color.'
+        - macro: '{$TONER.LEVEL.INFO}'
+          value: '25'
+          description: 'Toner level (%) at or below which an Information problem is raised. Use context per color, e.g. {$TONER.LEVEL.INFO:"Black"}.'
+        - macro: '{$TONER.LEVEL.WARN}'
+          value: '10'
+          description: 'Toner level (%) at or below which a Warning problem is raised. Use context per color, e.g. {$TONER.LEVEL.WARN:"Black"}.'
       dashboards:
         - uuid: 992accdda77040bbad5b701a28c4960e
           name: 'Toner level'
           pages:
             - widgets:
-                - type: graph
-                  width: '18'
+                - type: graphprototype
+                  width: '72'
                   height: '6'
                   fields:
-                    - type: GRAPH
+                    - type: GRAPH_PROTOTYPE
                       name: graphid.0
                       value:
                         host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-                        name: 'Black toner level'
+                        name: '{#COLOR} toner level'
+                    - type: INTEGER
+                      name: columns
+                      value: '4'
+                    - type: INTEGER
+                      name: rows
+                      value: '1'
                     - type: STRING
                       name: reference
-                      value: AAAAA
+                      value: AAAAE
                 - type: graph
                   'y': '6'
                   width: '72'
@@ -299,172 +305,7 @@ zabbix_export:
                     - type: STRING
                       name: reference
                       value: WZAUG
-                - type: graph
-                  x: '18'
-                  width: '18'
-                  height: '6'
-                  fields:
-                    - type: GRAPH
-                      name: graphid.0
-                      value:
-                        host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-                        name: 'Cyan toner level'
-                    - type: STRING
-                      name: reference
-                      value: AAAAB
-                - type: graph
-                  x: '36'
-                  width: '18'
-                  height: '6'
-                  fields:
-                    - type: GRAPH
-                      name: graphid.0
-                      value:
-                        host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-                        name: 'Magenta toner level'
-                    - type: STRING
-                      name: reference
-                      value: AAAAC
-                - type: graph
-                  x: '54'
-                  width: '18'
-                  height: '6'
-                  fields:
-                    - type: GRAPH
-                      name: graphid.0
-                      value:
-                        host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-                        name: 'Yellow toner level'
-                    - type: STRING
-                      name: reference
-                      value: AAAAD
-  triggers:
-    - uuid: 9e0e3533ee624161a557066a1f22725c
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.black.now)=0
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.black,3w)=0
-      name: 'Empty cartridge toner - black'
-      priority: HIGH
-      tags:
-        - tag: scope
-          value: availability
-    - uuid: f339ea3f5ae94826a08167ff172b7d42
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.cyan.now)=0
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.cyan,3w)=0
-      name: 'Empty cartridge toner - cyan'
-      priority: HIGH
-      tags:
-        - tag: scope
-          value: availability
-    - uuid: 312744f70de34116b4d61e189dd686af
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.magenta.now)=0
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.magenta,3w)=0
-      name: 'Empty cartridge toner - magenta'
-      priority: HIGH
-      tags:
-        - tag: scope
-          value: availability
-    - uuid: 509c7f8526dc4432bf4f8e4313124fcb
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.yellow.now)=0
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.yellow,3w)=0
-      name: 'Empty cartridge toner - yellow'
-      priority: HIGH
-      tags:
-        - tag: scope
-          value: availability
-    - uuid: dfe2b32cfc304fa9be2e5c980240f267
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.black.now)<20
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.black,3w)=0
-      name: 'Low cartridge toner - black'
-      priority: INFO
-      dependencies:
-        - name: 'Empty cartridge toner - black'
-          expression: |
-            last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.black.now)=0
-            and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.black,3w)=0
-      tags:
-        - tag: scope
-          value: performance
-    - uuid: 8513d03ef6e040cf946024c4de6aeec5
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.cyan.now)<20
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.cyan,3w)=0
-      name: 'Low cartridge toner - cyan'
-      priority: INFO
-      dependencies:
-        - name: 'Empty cartridge toner - cyan'
-          expression: |
-            last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.cyan.now)=0
-            and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.cyan,3w)=0
-      tags:
-        - tag: scope
-          value: performance
-    - uuid: da534822d67e4fe788cd3df5c12dec1b
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.magenta.now)<20
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.magenta,3w)=0
-      name: 'Low cartridge toner - magenta'
-      priority: INFO
-      dependencies:
-        - name: 'Empty cartridge toner - magenta'
-          expression: |
-            last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.magenta.now)=0
-            and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.magenta,3w)=0
-      tags:
-        - tag: scope
-          value: performance
-    - uuid: d348ca69dc534a34b9b0904ae91856df
-      expression: |
-        last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.yellow.now)<20
-        and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.yellow,3w)=0
-      name: 'Low cartridge toner - yellow'
-      priority: INFO
-      dependencies:
-        - name: 'Empty cartridge toner - yellow'
-          expression: |
-            last(/Printer HP Color LaserJet MFP 178 or 179fnw/ink.yellow.now)=0
-            and nodata(/Printer HP Color LaserJet MFP 178 or 179fnw/type.yellow,3w)=0
-      tags:
-        - tag: scope
-          value: performance
   graphs:
-    - uuid: 5c1f35e4d3fb4a589fc68cc3613dada8
-      name: 'Black toner level'
-      width: '200'
-      ymin_type_1: FIXED
-      ymax_type_1: FIXED
-      graph_items:
-        - drawtype: GRADIENT_LINE
-          color: '000000'
-          item:
-            host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-            key: ink.black.now
-    - uuid: 7d2899d9874e419e80cf4572db7aae36
-      name: 'Cyan toner level'
-      width: '200'
-      ymin_type_1: FIXED
-      ymax_type_1: FIXED
-      graph_items:
-        - drawtype: GRADIENT_LINE
-          color: 00DDDD
-          item:
-            host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-            key: ink.cyan.now
-    - uuid: 2f32ac9054f64699a7a159d1614f732f
-      name: 'Magenta toner level'
-      width: '200'
-      ymin_type_1: FIXED
-      ymax_type_1: FIXED
-      graph_items:
-        - drawtype: GRADIENT_LINE
-          color: DD00DD
-          item:
-            host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-            key: ink.magenta.now
     - uuid: b0f064f36aba496296e3582f5abe6a46
       name: 'Pages printed'
       graph_items:
@@ -473,14 +314,3 @@ zabbix_export:
           item:
             host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
             key: pages.printed.total
-    - uuid: eccd0fe086d4482ebb6c45c40a907525
-      name: 'Yellow toner level'
-      width: '200'
-      ymin_type_1: FIXED
-      ymax_type_1: FIXED
-      graph_items:
-        - drawtype: GRADIENT_LINE
-          color: DDDD00
-          item:
-            host: 'Printer HP Color LaserJet MFP 178 or 179fnw'
-            key: ink.yellow.now
